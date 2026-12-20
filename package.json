@@ -1,0 +1,13 @@
+{
+  "name":"dsh-praise-token",
+  "version":"1.1.0",
+  "description":"赛博喝彩 · 你燃烧的token，都会化作陪伴你的微光",
+  "type":"module",
+  "private":true,
+  "keywords":["dsh-plugin","deepseek-harness","ambient","赛博喝彩"],
+  "files":["index.js","client.js","icon.svg","locale","cordis.patch.yml","art/camp.png","art/city.png","art/concert.png","art/forest.png","art/jump.png","art/kittens.png","src/*.js","src/*.css","src/*.html","!src/windows.js","build.mjs","host.test.js","预览.html"],
+  "engines":{"dsh":">=0.2.2-rc.5"},
+  "exports":{".":"./index.js","./client":"./client.js","./icon":"./icon.svg","./locale/*.json":"./locale/*.json"},
+  "scripts":{"build":"node build.mjs","test":"node --test host.test.js"},
+  "dsh":{"bundle":{"patch":"./cordis.patch.yml"},"client":{"platform":"web","immediately":true,"inject":["@deepseek-ai/dsh-client-ui-conversation"]}}
+}

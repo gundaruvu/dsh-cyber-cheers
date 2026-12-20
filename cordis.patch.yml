@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-praise-token
+      name: dsh-praise-token
+      config: {}

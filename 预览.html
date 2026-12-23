@@ -648,11 +648,49 @@ function camp(c,t,p,u,b,w,[,sheet,hero,logs],mouse){
     [7,348,908,130,1],[3,-215,691,94,1],[6,-344,953,156,1],[8,-63,782,109,-1],
     [9,182,969,133,1],[10,-542,906,122,1],[4,417,722,101,-1],[2,-644,789,103,1]
   ]
-  for(const [k,X,Y,s,d] of friends.slice(0,1+Math.floor(p*11.001)).sort((a,b)=>a[2]-b[2])){
+  const drawCat=([k,X,Y,s,d])=>{
     const xx=(X<0?w:0)+X*side
     const lift=k===2?49*sin(PI*clamp((u-.24)*2.35)):0
     kitten(c,sheet,poses[k],xx,Y,s*side,d,lift,xx<x?1:-1)
   }
+  // The bonfire sits on the ground at y: cats behind it stay behind, cats in front
+  // cover the log pile and stones instead of being clipped by them.
+  let fireDrawn=false
+  const drawFire=()=>{
+    c.save();c.translate(x,y)
+    const scale=side*(tight?.83:1.24)
+    c.scale(scale,scale)
+    oval(c,0,17,105,16,'#1e101898')
+    c.drawImage(logs,-100,-68,200,100)
+    c.translate(0,-21)
+    c.scale(.78+.2*power,power)
+    c.globalCompositeOperation='lighter'
+    glow(c,0,-47,126,0,.76)
+    for(let i=0;i<10;i++) {
+      const X=43*cos(i*7.13),H=(133-Math.abs(X)*1.6)*(1+.14*sin(7*t+i*3))
+      const wind=14*sin(t*4+i)+6*sin(9*t),w=19+sin(i)*6
+      c.save();c.translate(X,-10+8*cos(i));c.scale(w,-H)
+      c.beginPath();c.moveTo(-1,0)
+      c.bezierCurveTo(-1.6,.34,.33,.53,wind/w,1)
+      c.bezierCurveTo(wind/w-.36,.52,1.44,.32,1,0)
+      c.quadraticCurveTo(0,-.16,-1,0)
+      c.fillStyle=ramp(c,0,0,0,1,'#ffba3ebd','#ff7b246c','#ff380950');c.fill()
+      c.restore()
+    }
+    c.globalCompositeOperation='source-over'
+    const r=rng(51)
+    for(let i=0;i<9+67*p+65*b;i++){
+      const q=(r()+t*(.29+r()*.29))%1,X=(r()-.5)*(72+96*p+130*b)+22*sin(i+q*4),Y=-q*(90+156*r()+76*b)
+      glow(c,X,Y,10,0,1-q);line(c,X,Y,X+2,Y-5,'rgba(255,209,85,'+(1-q)+')',2)
+    }
+    c.restore()
+    fireDrawn=true
+  }
+  for(const [k,X,Y,s,d] of friends.slice(0,1+Math.floor(p*11.001)).sort((a,b)=>a[2]-b[2])){
+    if(!fireDrawn&&Y>y)drawFire()
+    drawCat([k,X,Y,s,d])
+  }
+  if(!fireDrawn)drawFire()
   // Alternate the landing point. Feet remain planted after each pounce.
   const auto=(t+3)%18
   if(t-mouse.last>1.85&&(u<.05||t-mouse.at<.12||auto<.12))mouse.last=t
@@ -671,34 +709,6 @@ function camp(c,t,p,u,b,w,[,sheet,hero,logs],mouse){
   const flyY=feet-115-25*sin(t*1.9)-64*flight
   const X=flyX+(mouse.x-flyX)*z,Y=flyY+(mouse.y-flyY)*z
   glow(c,X,Y,23,2,.95);oval(c,X,Y,3.1,3.1,'#fff7ad')
-  c.save();c.translate(x,y)
-  const scale=side*(tight?.83:1.24)
-  c.scale(scale,scale)
-  oval(c,0,17,105,16,'#1e101898')
-  c.drawImage(logs,-100,-68,200,100)
-  c.translate(0,-21)
-  c.scale(.78+.2*power,power)
-  c.globalCompositeOperation='lighter'
-  glow(c,0,-47,126,0,.76)
-  for(let i=0;i<10;i++) {
-    const X=43*cos(i*7.13),H=(133-Math.abs(X)*1.6)*(1+.14*sin(7*t+i*3))
-    const wind=14*sin(t*4+i)+6*sin(9*t),w=19+sin(i)*6
-    c.save();c.translate(X,-10+8*cos(i));c.scale(w,-H)
-    c.beginPath();c.moveTo(-1,0)
-    c.bezierCurveTo(-1.6,.34,.33,.53,wind/w,1)
-    c.bezierCurveTo(wind/w-.36,.52,1.44,.32,1,0)
-    c.quadraticCurveTo(0,-.16,-1,0)
-    c.fillStyle=ramp(c,0,0,0,1,'#ffba3ebd','#ff7b246c','#ff380950');c.fill()
-    c.restore()
-  }
-  c.globalCompositeOperation='source-over'
-  const r=rng(51)
-  for(let i=0;i<9+67*p+65*b;i++){
-    const q=(r()+t*(.29+r()*.29))%1,X=(r()-.5)*(72+96*p+130*b)+22*sin(i+q*4),Y=-q*(90+156*r()+76*b)
-    glow(c,X,Y,10,0,1-q);line(c,X,Y,X+2,Y-5,'rgba(255,209,85,'+(1-q)+')',2)
-  }
-  c.restore()
-
 }
 
 const images=new Map()
